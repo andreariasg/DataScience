@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reservas Pilates</title>
+    <style>
+      body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 16px; }
+      h1 { margin-bottom: 8px; }
+      .card { border: 1px solid #ddd; border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+      .ok { color: #0b7a2f; }
+      .error { color: #b00020; }
+      .slot { font-weight: bold; }
+      form { margin-top: 8px; display: grid; gap: 8px; }
+      input, select, button { padding: 8px; }
+      button { cursor: pointer; }
+      ul { margin-top: 6px; }
+    </style>
+  </head>
+  <body>
+    <h1>Centro de Pilates - Reservas</h1>
+    <p>Reglas: Barre (5 cupos), Reformer (3 cupos). En cada horario solo puede darse uno de los dos tipos.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <p class="{{ category }}">{{ message }}</p>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% for item in slot_data %}
+      <div class="card">
+        <div class="slot">Horario: {{ item.slot }}</div>
+
+        {% if item.state.class_type %}
+          <div>Clase asignada: <strong>{{ item.state.class_type.title() }}</strong></div>
+          <div>Cupos restantes: {{ item.state.remaining[item.state.class_type] }}</div>
+        {% else %}
+          <div>Clase asignada: <strong>Aún sin definir</strong></div>
+          <div>Disponibilidad inicial: Barre 5, Reformer 3</div>
+        {% endif %}
+
+        <div>Reservas actuales:</div>
+        <ul>
+          {% if item.state.clients %}
+            {% for client in item.state.clients %}
+              <li>{{ client }}</li>
+            {% endfor %}
+          {% else %}
+            <li>Sin reservas</li>
+          {% endif %}
+        </ul>
+
+        <form method="post" action="/book">
+          <input type="hidden" name="slot" value="{{ item.slot }}" />
+          <input type="text" name="client_name" placeholder="Tu nombre" required />
+          <select name="class_type" required>
+            <option value="">Selecciona tipo de clase</option>
+            <option value="barre">Barre</option>
+            <option value="reformer">Reformer</option>
+          </select>
+          <button type="submit">Reservar</button>
+        </form>
+      </div>
+    {% endfor %}
+  </body>
+</html>
